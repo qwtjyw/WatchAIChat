@@ -6,13 +6,11 @@ final class SettingsStore {
     enum VoiceMode: String, CaseIterable, Sendable {
         case deepseek
         case direct
-        case transcribe
 
         var label: String {
             switch self {
             case .deepseek: "DeepSeek 语音"
             case .direct: "端到端语音"
-            case .transcribe: "语音转文字"
             }
         }
     }
@@ -32,8 +30,8 @@ final class SettingsStore {
     private let defaults = UserDefaults.standard
 
     init() {
-        baseURL = defaults.string(forKey: Keys.baseURL) ?? "https://api.openai.com/v1"
-        model = defaults.string(forKey: Keys.model) ?? "gpt-4o-mini"
+        baseURL = defaults.string(forKey: Keys.baseURL) ?? "https://api.deepseek.com/v1"
+        model = defaults.string(forKey: Keys.model) ?? "deepseek-flash"
         apiKey = Keychain.read()
         voiceMode = defaults.string(forKey: Keys.voiceMode).flatMap(VoiceMode.init(rawValue:)) ?? .deepseek
         speakReplies = defaults.object(forKey: Keys.speakReplies) == nil

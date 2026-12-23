@@ -4,10 +4,10 @@
 
 ## 功能
 
-- **三种语音输入方式**（设置里切换，默认「DeepSeek 语音」）：
+- **两种语音输入方式**（设置里切换，默认「DeepSeek 语音」）：
   - **DeepSeek 语音**：录音上传 `POST /v1/tools/asr` 识别成文字 → `deepseek-flash` 作答 → 回答用 `POST /v1/tools/tts`（stella 女声，失败自动回退本地朗读）播报。DeepSeek 聊天模型本身不支持音频输入，这条链路是 ASR + 文本模型 + TTS。
   - **端到端语音**：手表录 WAV 音频直接发给支持音频输入的大模型（如 `gpt-4o-audio-preview`、`gpt-4o-mini-audio-preview`、`qwen-omni-turbo`），不经过本地转文字；回答可中文语音播报。
-  - **语音转文字**：手表本地识别语音为文字后提交，兼容任意文本模型。
+  - 注：watchOS 没有 `Speech` 框架（`SFSpeechRecognizer` 不可用），所以手表端不做本地语音识别；打字输入框可用系统键盘自带的听写。
 - **语音播报回答**：回答生成完后用中文语音读出（设置里可关）。
 - **打字兜底**：底部输入框可直接打字，走同一套发送流程。
 - **答题专用提示词**：选择题先给选项+一句话理由，判断题/填空题直接给答案，全文控制在 60 字以内。
@@ -32,8 +32,7 @@ WatchAIChat/
       DeepSeekService.swift        # DeepSeek 语音：/v1/tools/asr 识别 + /v1/tools/tts 合成
       SettingsStore.swift          # 设置存储（Keychain 存 Key）
       Keychain.swift
-      VoiceInput.swift             # 语音转文字：SFSpeechRecognizer + AVAudioEngine
-      AudioRecorder.swift          # 端到端语音：AVAudioRecorder 录 16k 单声道 WAV
+      AudioRecorder.swift          # 录音：AVAudioRecorder 录 16k 单声道 WAV
       SpeechPlayer.swift           # 回答语音播报：AVSpeechSynthesizer + AVAudioPlayer
     ViewModels/ChatViewModel.swift
     Views/
@@ -76,7 +75,7 @@ Bundle ID：iPhone 宿主 `com.example.WatchAIChat`，Watch App `com.example.Wat
 
 - 点大麦克风按钮念题目 → 点「说完了」→ 自动识别/发送；或底部输入框打字发送。
 - 点回答气泡看全文/复制；左上角垃圾桶清空换新题。
-- 设置里可切换「DeepSeek 语音 / 端到端语音 / 语音转文字」和「播报回答」。
+- 设置里可切换「DeepSeek 语音 / 端到端语音」和「播报回答」。
 
 ## 注意与限制
 
@@ -90,5 +89,4 @@ Bundle ID：iPhone 宿主 `com.example.WatchAIChat`，Watch App `com.example.Wat
 ## 可调项
 
 - 答题格式要求：`WatchApp/Services/ChatService.swift` 里的 `systemPrompt`。
-- 语音识别语言（转文字模式）：`WatchApp/Services/VoiceInput.swift` 里的 `Locale(identifier: "zh-CN")`。
 - 播报音色：`WatchApp/Services/SpeechPlayer.swift` 里的 `AVSpeechSynthesisVoice(language: "zh-CN")`；DeepSeek TTS 音色在 `WatchApp/Services/DeepSeekService.swift` 里的 `voice_id`（`stella` 女声 / `tide` 男声）。

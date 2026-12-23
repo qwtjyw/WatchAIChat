@@ -82,13 +82,8 @@ struct ChatView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-            } else if viewModel.settings.voiceMode == .direct {
-                Text("念出题目，AI 直接听语音作答")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
             } else {
-                Text("念出题目，自动发送并给出答案")
+                Text("念出题目，AI 直接听语音作答")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -149,16 +144,14 @@ struct ChatView: View {
     private var bottomBar: some View {
         if !viewModel.isVoiceActive {
             idleBar
-        } else if viewModel.settings.voiceMode == .transcribe {
-            sttRecordingBar
         } else {
-            directRecordingBar
+            recorderBar
         }
     }
 
     private var idleBar: some View {
         VStack(spacing: 4) {
-            if let error = viewModel.errorText ?? viewModel.voice.errorText ?? viewModel.recorder.errorText {
+            if let error = viewModel.errorText ?? viewModel.recorder.errorText {
                 Text(error)
                     .font(.caption2)
                     .foregroundStyle(.red)
@@ -210,7 +203,7 @@ struct ChatView: View {
     }
 
     @ViewBuilder
-    private var directRecordingBar: some View {
+    private var recorderBar: some View {
         if viewModel.isTranscribing {
             VStack(spacing: 8) {
                 HStack(spacing: 6) {
@@ -259,41 +252,5 @@ struct ChatView: View {
     private var durationText: String {
         let seconds = Int(viewModel.recorder.elapsed)
         return String(format: "%d:%02d", seconds / 60, seconds % 60)
-    }
-
-    private var sttRecordingBar: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(.red)
-                    .frame(width: 8, height: 8)
-                Text(viewModel.voice.phase == .recording ? "正在听…" : "识别中…")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
-            Text(viewModel.voice.transcript.isEmpty ? "请念出题目…" : viewModel.voice.transcript)
-                .font(.footnote)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .lineLimit(4)
-            HStack(spacing: 8) {
-                Button("取消") {
-                    viewModel.cancelVoice()
-                }
-                .font(.caption)
-                Spacer()
-                if viewModel.voice.phase == .recording {
-                    Button("说完了") {
-                        viewModel.finishVoice()
-                    }
-                    .font(.caption.bold())
-                } else {
-                    ProgressView()
-                }
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(.ultraThinMaterial)
     }
 }

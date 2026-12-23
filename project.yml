@@ -40,7 +40,6 @@ targets:
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.example.WatchAIChat
         NSMicrophoneUsageDescription: 用于语音输入题目
-        NSSpeechRecognitionUsageDescription: 用于把语音题目转成文字
         UIDeviceFamily:
           - 4
     settings:

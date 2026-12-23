@@ -5,7 +5,6 @@ import Observation
 @Observable
 final class ChatViewModel {
     let settings = SettingsStore()
-    let voice = VoiceInput()
     let recorder = AudioRecorder()
     let speaker = SpeechPlayer()
 
@@ -20,7 +19,7 @@ final class ChatViewModel {
     private var streamTask: Task<Void, Never>?
 
     var isVoiceActive: Bool {
-        voice.phase != .idle || recorder.phase != .idle || isTranscribing
+        recorder.phase != .idle || isTranscribing
     }
 
     func sendTyped() {
@@ -39,7 +38,6 @@ final class ChatViewModel {
             return
         }
         errorText = nil
-        voice.errorText = nil
         recorder.errorText = nil
         speaker.stop()
 
@@ -112,31 +110,19 @@ final class ChatViewModel {
         guard !isStreaming, !isVoiceActive else { return }
         errorText = nil
         speaker.stop()
-        switch settings.voiceMode {
-        case .deepseek, .direct:
-            recorder.start()
-        case .transcribe:
-            voice.start { [weak self] text in
-                self?.send(text: text)
-            }
-        }
+        recorder.start()
     }
 
     func finishVoice() {
+        guard let data = recorder.stop() else { return }
+        guard data.count > 2000 else {
+            errorText = "录音太短，请再说一次"
+            return
+        }
         switch settings.voiceMode {
         case .direct:
-            guard let data = recorder.stop() else { return }
-            guard data.count > 2000 else {
-                errorText = "录音太短，请再说一次"
-                return
-            }
             send(text: "🎤 语音提问", audioBase64: data.base64EncodedString())
         case .deepseek:
-            guard let data = recorder.stop() else { return }
-            guard data.count > 2000 else {
-                errorText = "录音太短，请再说一次"
-                return
-            }
             let snapshot = settings.snapshot
             guard !snapshot.apiKey.isEmpty else {
                 errorText = "请先在设置里填写 API Key"
@@ -153,19 +139,16 @@ final class ChatViewModel {
                     self?.errorText = error.localizedDescription
                 }
             }
-        case .transcribe:
-            voice.stop()
         }
     }
 
     func cancelVoice() {
         recorder.cancel()
-        voice.cancel()
     }
 
     func clear() {
         stopStreaming()
-        cancelVoice()
+        recorder.cancel()
         messages.removeAll()
         errorText = nil
     }
